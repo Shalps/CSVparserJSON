@@ -5,6 +5,10 @@ import com.opencsv.CSVReader;
 import com.opencsv.bean.ColumnPositionMappingStrategy;
 import com.opencsv.bean.CsvToBean;
 import com.opencsv.bean.CsvToBeanBuilder;
+import org.json.simple.JSONArray;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -14,6 +18,7 @@ import org.xml.sax.SAXException;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -21,7 +26,7 @@ import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Parse {
+public class ParseWriteAndRead {
 
 
     public static List<Employee> parseCSV(String[] columnMapping, String fileName) {
@@ -81,6 +86,38 @@ public class Parse {
             }
             return employees;
         } catch (IOException | ParserConfigurationException | SAXException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static String readString(String file) {
+        try (BufferedReader bufferedReader = new BufferedReader(new FileReader(file))) {
+            StringBuilder stringBuilder = new StringBuilder();
+
+            String line;
+
+            while ((line = bufferedReader.readLine()) != null) {
+               stringBuilder.append(line).append("\n");
+            }
+            return stringBuilder.toString();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+    public static List<Employee> jsonToList(String json){
+        ArrayList<Employee> objects = new ArrayList<>();
+        JSONParser jsonParser = new JSONParser();
+        GsonBuilder builder = new GsonBuilder();
+        Gson gson = builder.create();
+        try {
+            JSONArray array = (JSONArray) jsonParser.parse(json);
+            for (Object object : array){
+                JSONObject jsonObject = (JSONObject) object;
+                Employee employee = gson.fromJson(jsonObject.toJSONString(), Employee.class);
+                objects.add(employee);
+            }
+            return objects;
+        } catch (ParseException e) {
             throw new RuntimeException(e);
         }
     }
